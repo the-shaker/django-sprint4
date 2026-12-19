@@ -57,6 +57,11 @@ class Location(PublishedAndCreatedAt):
 class Post(PublishedAndCreatedAt):
     title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
     text = models.TextField('Текст')
+    image = models.ImageField(
+        'Изображение',
+        upload_to='posts_images',
+        blank=True,
+    )
     pub_date = models.DateTimeField(
         'Дата и время публикации',
         # Надо исправить:
@@ -109,3 +114,26 @@ class Post(PublishedAndCreatedAt):
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]
+
+
+class Comment(models.Model):
+    """Комментарий пользователя к публикации."""
+
+    text = models.TextField('Текст комментария')
+    created_at = models.DateTimeField('Добавлено', auto_now_add=True)
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        verbose_name='Автор',
+    )
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Публикация',
+    )
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
